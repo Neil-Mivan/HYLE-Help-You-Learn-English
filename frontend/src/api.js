@@ -17,8 +17,10 @@ export function notify(message) {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (toast.value = ''), 2300)
 }
-export async function api(path, payload) {
+export async function api(path, payload, fresh = false) {
   const headers = { Accept: 'application/json' }
+  // Asks the backend to skip its cached answer and query the model again.
+  if (fresh) headers['Cache-Control'] = 'no-cache'
   if (key) headers['X-Clear-Reading-Api-Key'] = key
   if (payload) headers['Content-Type'] = 'application/json'
   const response = await fetch('/api/' + path, {
@@ -82,9 +84,9 @@ export async function setKey(value, remember) {
   key = cleaned
   await refreshStatus()
 }
-export async function translate(text, context = '') {
+export async function translate(text, context = '', fresh = false) {
   if (connection.configured) {
-    const result = await api('translate', { text, context })
+    const result = await api('translate', { text, context }, fresh)
     return { translation: result.translation, model: result.model, source: 'qwen' }
   }
   const entry = getDictionaryEntry(text)

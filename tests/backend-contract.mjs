@@ -66,6 +66,11 @@ test('existing UI contract against a local mock Qwen, including shutdown', { tim
   assert.equal((await post('translate',selection)).data.translation,'水葫芦');
   assert.equal(calls.at(-1).model,'context');
   assert.equal((await post('translate',selection)).data.cached,true);
+  payload = {translation:'凤眼莲'};
+  const retried = await post('translate',selection,{'Cache-Control':'no-cache'});
+  assert.equal(retried.data.cached,false);
+  assert.equal(retried.data.translation,'凤眼莲');
+  assert.equal((await post('translate',selection)).data.translation,'凤眼莲', 'retry replaces the cached answer');
   assert.equal((await post('translate',selection,{'X-Clear-Reading-API-Key':'sk-synthetic-personal'})).data.cached,false);
   assert.equal(calls.at(-1).key,'Bearer sk-synthetic-personal');
   assert.equal((await post('translate',selection,{Origin:'https://example.org'})).status,403);

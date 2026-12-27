@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     host: '127.0.0.1',
-    proxy: { '/api': 'http://127.0.0.1:4173' },
+    // Keep the browser's Host so it matches Origin in the backend's same-origin check.
+    proxy: { '/api': { target: 'http://127.0.0.1:4173', changeOrigin: false } },
   },
 })

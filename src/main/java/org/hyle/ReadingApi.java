@@ -89,7 +89,8 @@ class ReadingApi {
         JsonNode input = readBody(request, byteLimit);
         // Only server credentials can share results across requests.
         CacheKey cacheKey = new CacheKey(request.getRequestURI(), input);
-        var result = useCache ? cache.get(cacheKey) : null;
+        boolean fresh = "no-cache".equalsIgnoreCase(request.getHeader("Cache-Control"));
+        var result = useCache && !fresh ? cache.get(cacheKey) : null;
         boolean cached = result != null;
         if (!cached) {
             result = operation.apply(input, key);

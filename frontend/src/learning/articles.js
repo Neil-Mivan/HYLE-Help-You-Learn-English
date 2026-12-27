@@ -38,19 +38,30 @@ function looksLikeTitle(text) {
   return titleCaseCount / words.length >= 0.45 || text === text.toUpperCase()
 }
 
+// Punctuation ends a sentence only before whitespace or the end, so decimals stay whole.
+const SENTENCE_END = /[.!?]+["'”’)\]]*(?=\s|$)/g
+// These introduce what follows, so their period never ends a sentence.
+const LEADING_ABBREVIATION = /(?:^|[^A-Za-z])(?:Mr|Mrs|Ms|Dr|Prof|St|Mt|vs|cf|e\.g|i\.e|[A-HJ-Z])\.$/
+
+function isSentenceEnd(paragraph, match) {
+  const rest = paragraph.slice(match.index + match[0].length).trimStart()
+  if (!rest || !match[0].startsWith('.')) return true
+  // Covers "etc. and", "U.S. economy" and similar mid-sentence periods.
+  if (/^[a-z]/.test(rest)) return false
+  const head = paragraph.slice(0, match.index + 1)
+  if (/(?:^|[^A-Za-z])(?:No|Fig)\.$/.test(head) && /^\d/.test(rest)) return false
+  return !LEADING_ABBREVIATION.test(head)
+}
+
 export function getSentenceContext(paragraph, start, end) {
-  const left = Math.max(
-    paragraph.lastIndexOf('.', Math.max(0, start - 2)),
-    paragraph.lastIndexOf('?', Math.max(0, start - 2)),
-    paragraph.lastIndexOf('!', Math.max(0, start - 2)),
-  )
-  const candidates = [
-    paragraph.indexOf('.', end),
-    paragraph.indexOf('?', end),
-    paragraph.indexOf('!', end),
-  ].filter((value) => value >= 0)
-  const right = candidates.length ? Math.min(...candidates) + 1 : paragraph.length
-  return paragraph.slice(left + 1, right).trim()
+  let left = 0
+  for (const match of paragraph.matchAll(SENTENCE_END)) {
+    if (!isSentenceEnd(paragraph, match)) continue
+    const boundary = match.index + match[0].length
+    if (boundary <= start) left = boundary
+    else if (boundary >= end) return paragraph.slice(left, boundary).trim()
+  }
+  return paragraph.slice(left).trim()
 }
 
 export function selectionCacheKey(selection) {

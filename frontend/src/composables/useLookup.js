@@ -67,7 +67,7 @@ export function useLookup(article, reveal) {
     error.value = ''
     let pending = inFlight.get(cacheKey)
     if (!pending) {
-      pending = translate(item.text, item.context)
+      pending = translate(item.text, item.context, retry)
       inFlight.set(cacheKey, pending)
     }
     try {

@@ -17,7 +17,7 @@ Windows 上构建一次后，双击 `launch.cmd` 可自动打开网页，在最�
 
 在项目根目录运行 `node configure-api.mjs`，或在 Windows 上双击 `configure-api.cmd`，可以更新 `.env.local` 里的千问 Key。模型和接口地址的默认值由 Java 的 `Settings` 提供。
 
-构建后，在项目根目录执行 `node --test tests/backend-contract.mjs frontend/tests/reading.test.mjs`。接口测试使用本机模拟千问服务。界面测试用独立的 Chrome 浏览器会话验证导入、查词、高亮、复习、阅读位置和旧版学习记录。可用 `HYLE_BROWSER` 指定 Chromium 浏览器可执行文件，`JAVA_HOME` 指向 JDK 17+。
+构建后，在项目根目录执行 `node --test tests/backend-contract.mjs frontend/tests/reading.test.mjs frontend/tests/sentences.test.mjs`。接口测试使用本机模拟千问服务。界面测试用独立的 Chrome 浏览器会话验证导入、查词、高亮、复习、阅读位置和旧版学习记录。可用 `HYLE_BROWSER` 指定 Chromium 浏览器可执行文件，`JAVA_HOME` 指向 JDK 17+。
 
 ## 项目结构
 
