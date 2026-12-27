@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import {
   state,
+  createEmptyState,
   article,
   createArticle,
   parseArticle,
@@ -15,7 +16,7 @@ import ReaderView from './views/ReaderView.vue'
 import TranslatorView from './views/TranslatorView.vue'
 import VocabularyView from './views/VocabularyView.vue'
 import ProfileView from './views/ProfileView.vue'
-import Dialogs from './Dialogs.vue'
+import Dialogs from './components/Dialogs.vue'
 
 const view = ref('library'),
   reader = ref(null),
@@ -25,13 +26,15 @@ const sidebarHidden = ref(localStorage.getItem(SIDEBAR_KEY) === 'true')
 const sidebarLabel = computed(() => (sidebarHidden.value ? '显示侧边栏' : '隐藏侧边栏'))
 const resumeId = ref(null)
 const resumeArticle = computed(() => state.articles.find((a) => a.id === resumeId.value))
-const meta = {
-  library: ['YOUR LIBRARY', '文章库'],
-  reader: ['FOCUSED READING', '专注阅读'],
-  translator: ['AI TRANSLATOR', '独立翻译'],
-  vocabulary: ['VOCABULARY', '生词本'],
-  profile: ['MY LEARNING', '我的'],
+const pages = {
+  library: { eyebrow: 'YOUR LIBRARY', title: '文章库', icon: '▦' },
+  reader: { eyebrow: 'FOCUSED READING', title: '专注阅读' },
+  translator: { eyebrow: 'AI TRANSLATOR', title: '独立翻译', icon: '译', navLabel: '翻译' },
+  vocabulary: { eyebrow: 'VOCABULARY', title: '生词本', icon: 'Aa' },
+  profile: { eyebrow: 'MY LEARNING', title: '我的', icon: '◌' },
 }
+const navigation = Object.keys(pages).filter((name) => pages[name].icon)
+
 function toggleSidebar() {
   sidebarHidden.value = !sidebarHidden.value
   localStorage.setItem(SIDEBAR_KEY, String(sidebarHidden.value))
@@ -72,12 +75,7 @@ function clearAll() {
     '所有文章、笔记、高亮和生词都会从当前浏览器永久删除。',
     () => {
       navigate('library')
-      Object.assign(state, {
-        articles: [],
-        vocabulary: [],
-        currentArticleId: null,
-        createdAt: new Date().toISOString(),
-      })
+      Object.assign(state, createEmptyState())
       resumeId.value = null
       notify('本地学习数据已清除')
     },
@@ -115,36 +113,15 @@ onBeforeUnmount(() => {
 
       <nav class="nav-list">
         <button
+          v-for="name in navigation"
+          :key="name"
           class="nav-item"
-          :class="{ 'is-active': view === 'library' }"
-          data-view-target="library"
-          @click="navigate('library')"
+          :class="{ 'is-active': view === name }"
+          :data-view-target="name"
+          @click="navigate(name)"
         >
-          <span aria-hidden="true">▦</span><span>文章库</span>
-        </button>
-        <button
-          class="nav-item"
-          :class="{ 'is-active': view === 'translator' }"
-          data-view-target="translator"
-          @click="navigate('translator')"
-        >
-          <span aria-hidden="true">译</span><span>翻译</span>
-        </button>
-        <button
-          class="nav-item"
-          :class="{ 'is-active': view === 'vocabulary' }"
-          data-view-target="vocabulary"
-          @click="navigate('vocabulary')"
-        >
-          <span aria-hidden="true">Aa</span><span>生词本</span>
-        </button>
-        <button
-          class="nav-item"
-          :class="{ 'is-active': view === 'profile' }"
-          data-view-target="profile"
-          @click="navigate('profile')"
-        >
-          <span aria-hidden="true">◌</span><span>我的</span>
+          <span aria-hidden="true">{{ pages[name].icon }}</span>
+          <span>{{ pages[name].navLabel || pages[name].title }}</span>
         </button>
       </nav>
     </aside>
@@ -163,8 +140,8 @@ onBeforeUnmount(() => {
             <span aria-hidden="true">☰</span>
           </button>
           <div>
-            <p class="eyebrow" id="viewEyebrow">{{ meta[view][0] }}</p>
-            <h1 id="viewTitle">{{ meta[view][1] }}</h1>
+            <p class="eyebrow" id="viewEyebrow">{{ pages[view].eyebrow }}</p>
+            <h1 id="viewTitle">{{ pages[view].title }}</h1>
           </div>
         </div>
         <div class="topbar-actions">

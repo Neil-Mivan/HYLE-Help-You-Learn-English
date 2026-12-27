@@ -54,7 +54,12 @@ test('existing UI contract against a local mock Qwen, including shutdown', { tim
   assert.equal((await fetch(base+'/.env.local')).status,404);
   const post = async (route, body, headers={}) => {
     const response = await fetch(base+'/api/'+route,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
-    return {status:response.status,data:await response.json()};
+    const data = await response.json();
+    if (response.ok) {
+      assert.equal(data.provider, 'qwen');
+      assert.equal(typeof data.cached, 'boolean');
+    }
+    return {status:response.status, data};
   };
   payload = {translation:'水葫芦'};
   const selection = {text:'water hyacinth', context:'The water hyacinth floats.'};
@@ -78,6 +83,7 @@ test('existing UI contract against a local mock Qwen, including shutdown', { tim
   assert.ok(calls.some(c => c.model === 'unavailable'));
   payload = {mainStructure:'主谓',clauses:[],grammarPoints:['一般过去时']};
   assert.equal((await post('analyze-sentence',{sentence:'The river rose.'})).data.analysis.mainStructure,'主谓');
+  assert.equal(calls.filter(c => c.model === 'unavailable').length, 1, 'skip the model during cooldown');
   payload = {title:'Rivers',blocks:[{type:'paragraph',text:'Rivers rise.'}]};
   assert.equal((await post('analyze-article',{text:'Rivers\nRivers rise.'})).data.title,'Rivers');
   assert.equal((await post('analyze-article',{text:'Different article.'})).status,422);

@@ -108,11 +108,13 @@ test(
     await page.mouse.up()
     await page.getByRole('button', { name: '黄色高亮' }).click()
     assert.equal(await first.locator('mark').textContent(), 'Water hyacinth')
+    // Measure the final position only after the paragraph is in view.
     await page
       .locator('.article-paragraph')
       .nth(12)
-      .evaluate((p) => p.scrollIntoView())
+      .evaluate((p) => p.scrollIntoView({ behavior: 'instant' }))
     const before = await page.evaluate(() => scrollY)
+    assert.ok(before > 0, 'the reader must have scrolled before testing resume')
     await page.locator('[data-view-target="translator"]').click()
     await page.locator('#standaloneTranslateInput').fill('world')
     await page.locator('#standaloneTranslateButton').click()
@@ -125,7 +127,14 @@ test(
     await page.locator('[data-review-rating="good"]').click()
     await page.locator('[data-view-target="profile"]').click()
     assert.equal(await page.locator('.stat-card').count(), 4)
-    await page.reload()
+    async function checkVocabularyAfterReload(word, dueCount) {
+      await page.reload()
+      await page.locator('[data-view-target="vocabulary"]').click()
+      await page.getByRole('heading', { name: word, exact: true }).waitFor()
+      assert.equal(await page.locator('#dueVocabularyCount').textContent(), String(dueCount))
+      await page.getByRole('button', { name: '打开文章库', exact: true }).click()
+    }
+    await checkVocabularyAfterReload('Water', 0)
     await page.getByRole('heading', { name: 'River notes' }).click()
     assert.equal(await first.locator('mark').textContent(), 'Water hyacinth')
     await page.getByText('River plant', { exact: true }).waitFor()
@@ -133,6 +142,12 @@ test(
     await page.evaluate(() => {
       const key = 'clear-reading-state-v1'
       const state = JSON.parse(localStorage.getItem(key))
+      // A missing schedule or a malformed entry must not hide other learning records.
+      state.vocabulary = [
+        null,
+        {},
+        { id: 'legacy-word', text: 'bank', meaning: '河岸', createdAt: '2026-07-28T00:00:00Z' },
+      ]
       state.articles.push({
         id:'legacy-id', title:'Legacy passage', hasTitle:true, raw:'A river flows.',
         paragraphs:['A river flows.'], translations:{0:'一条河流淌着。'},
@@ -148,7 +163,7 @@ test(
       if (fixture) localStorage.setItem('clear-reading-state-v1', fixture)
       sessionStorage.removeItem('test-legacy-fixture')
     })
-    await page.reload()
+    await checkVocabularyAfterReload('bank', 1)
     await page.getByRole('heading',{name:'Legacy passage'}).click()
     assert.equal(await first.locator('mark').textContent(),'river')
     await page.getByText('旧版笔记',{exact:true}).waitFor()

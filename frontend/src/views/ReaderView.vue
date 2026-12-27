@@ -1,15 +1,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import {
-  article as currentArticle,
-  ARTICLE_FONT_KEY,
-  INSPECTOR_KEY,
-  countWords,
-  getDictionaryEntry,
-} from '../learning.js'
+import { article as currentArticle, ARTICLE_FONT_KEY, INSPECTOR_KEY, countWords } from '../learning.js'
 import { translate, connection, notify } from '../api.js'
-import { useLookup } from '../useLookup.js'
-import PassageText from '../PassageText.js'
+import { useLookup } from '../composables/useLookup.js'
+import PassageText from '../components/PassageText.js'
 const props = defineProps({ active: Boolean })
 defineEmits(['delete'])
 // The parent keys this component by article ID; asynchronous work keeps its original article.
@@ -42,6 +36,7 @@ const {
   note,
   toolbar,
   wordCount,
+  dictionaryEntry,
   savedWord,
   reset,
   select,
@@ -217,7 +212,7 @@ defineExpose({ savePosition, restorePosition })
 </script>
 <template>
   <section
-    class="view is-active"
+    class="view"
     id="readerView"
     :style="{
       '--article-size': size + 'px',
@@ -328,7 +323,7 @@ defineExpose({ savePosition, restorePosition })
                 >
                   {{ selected.text }}
                 </h3>
-                <p class="phonetic">{{ getDictionaryEntry(selected.text)?.phonetic }}</p>
+                <p class="phonetic">{{ dictionaryEntry?.phonetic }}</p>
               </div>
               <button class="icon-button" aria-label="朗读选中内容" @click="speak">▶</button>
             </div>

@@ -1,7 +1,7 @@
 <script setup>
 import { nextTick, ref } from 'vue'
-import { connection, api, setKey, currentKey, notify } from './api.js'
-import { createArticle, parseArticle, PERSONAL_API_KEY_LOCAL } from './learning.js'
+import { connection, api, setKey, currentKey, notify } from '../api.js'
+import { createArticle, parseArticle, PERSONAL_API_KEY_LOCAL } from '../learning.js'
 const emit = defineEmits(['imported'])
 const importDialog = ref(),
   apiDialog = ref(),

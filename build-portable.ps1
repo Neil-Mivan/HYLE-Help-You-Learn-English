@@ -39,7 +39,6 @@ Copy-Item -LiteralPath $jre[0].FullName -Destination (Join-Path $pkg.FullName 'r
 foreach ($file in @('hyle.jar','START-HYLE.cmd','configure-api.cmd','configure-api.ps1','README-zh-CN.txt','.env.example')) {
     $source = switch ($file) {
         'hyle.jar' { $jar }
-        'README-zh-CN.txt' { Join-Path $root 'PORTABLE-README-zh-CN.txt' }
         '.env.example' { Join-Path $root $file }
         default { Join-Path $root "portable/$file" }
     }

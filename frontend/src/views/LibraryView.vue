@@ -3,7 +3,7 @@ import { state, countWords, formatDate } from '../learning.js'
 defineEmits(['open', 'import', 'sample'])
 </script>
 <template>
-  <section class="view is-active" id="libraryView">
+  <section class="view" id="libraryView">
     <div class="section-heading">
       <div>
         <p class="eyebrow">YOUR LIBRARY</p>

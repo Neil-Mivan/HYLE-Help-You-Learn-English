@@ -60,7 +60,7 @@ function remove(item) {
 }
 </script>
 <template>
-  <section class="view is-active" id="vocabularyView" data-view="vocabulary">
+  <section class="view" id="vocabularyView">
     <div class="section-heading">
       <div>
         <p class="eyebrow">VOCABULARY</p>

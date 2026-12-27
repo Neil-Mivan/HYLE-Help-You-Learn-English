@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const key = normalizeKey(await readMasked("Paste your Alibaba Cloud Model Studio API Key: "));
@@ -8,23 +8,20 @@ if (!isLikelyApiKey(key)) {
   process.exitCode = 1;
 } else {
   const target = join(process.cwd(), ".env.local");
-  const content = [
-    `DASHSCOPE_API_KEY=${key}`,
-    "DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1",
-    "DASHSCOPE_MODEL=qwen-mt-lite",
-    "DASHSCOPE_CONTEXT_MODEL=qwen3.5-flash",
-    "DASHSCOPE_ANALYSIS_MODELS=qwen3.7-max,qwen3.7-max-2026-06-08,qwen3.7-max-2026-05-20,qwen3.7-max-2026-05-17,qwen3.7-plus,qwen3.7-plus-2026-05-26,qwen3.5-flash",
-    "",
-  ].join("\n");
-  writeFileSync(target, content, { encoding: "utf8", mode: 0o600 });
+  const existing = existsSync(target) ? readFileSync(target, "utf8") : "";
+  const newline = existing.includes("\r\n") ? "\r\n" : "\n";
+  const lines = existing.split(/\r?\n/).filter(line => !/^\s*DASHSCOPE_API_KEY\s*=/.test(line));
+  if (lines.at(-1) === "") lines.pop();
+  lines.push(`DASHSCOPE_API_KEY=${key}`, "");
+  writeFileSync(target, lines.join(newline), { encoding: "utf8", mode: 0o600 });
   console.log("API configuration saved locally to .env.local.");
-  console.log("Restart start.cmd, then refresh the website.");
+  console.log("Restart HYLE to load the new key.");
 }
 
 function readMasked(prompt) {
   return new Promise((resolve) => {
     if (!process.stdin.isTTY || !process.stdin.setRawMode) {
-      console.error("Run configure-api.cmd in a normal terminal window.");
+      console.error("Run node configure-api.mjs in a normal terminal window.");
       process.exit(1);
     }
     let value = "";

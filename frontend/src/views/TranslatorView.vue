@@ -19,8 +19,8 @@ function clear() {
   busy.value = false
   focus()
 }
-function example(event) {
-  query.value = event.currentTarget.dataset.translationExample
+function example(text) {
+  query.value = text
   focus()
 }
 async function submit() {
@@ -52,7 +52,7 @@ async function submit() {
 defineExpose({ focus })
 </script>
 <template>
-  <section class="view is-active" id="translatorView" data-view="translator">
+  <section class="view" id="translatorView">
     <div class="standalone-translator">
       <header class="translator-hero">
         <div>
@@ -101,13 +101,10 @@ defineExpose({ focus })
 
       <div class="translator-examples" aria-label="查询示例">
         <span>试一试</span>
-        <button type="button" @click="example($event)" data-translation-example="approach">
-          approach
-        </button>
+        <button type="button" @click="example('approach')">approach</button>
         <button
           type="button"
-          @click="example($event)"
-          data-translation-example="Water hyacinth spreads rapidly in warm, nutrient-rich water."
+          @click="example('Water hyacinth spreads rapidly in warm, nutrient-rich water.')"
         >
           Water hyacinth…
         </button>

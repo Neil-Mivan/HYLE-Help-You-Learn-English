@@ -1,4 +1,5 @@
 import { defineComponent, h } from 'vue'
+import { WORD_PATTERN } from '../learning/articles.js'
 
 // Preserve literal whitespace and offsets for native Range selections and saved highlights.
 export default defineComponent({
@@ -7,7 +8,7 @@ export default defineComponent({
     function tokens(part, offset) {
       const nodes = []
       let cursor = 0
-      for (const match of part.matchAll(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)) {
+      for (const match of part.matchAll(WORD_PATTERN)) {
         if (match.index > cursor) nodes.push(part.slice(cursor, match.index))
         const start = offset + match.index
         nodes.push(
@@ -16,7 +17,6 @@ export default defineComponent({
             {
               key: start,
               class: ['word-token', { 'is-selected': props.selectedStart === start }],
-              'data-word': match[0],
               'data-start': start,
             },
             match[0],

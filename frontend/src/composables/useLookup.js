@@ -7,8 +7,8 @@ import {
   getDictionaryEntry,
   getSentenceContext,
   countWords,
-} from './learning.js'
-import { api, translate, connection, notify } from './api.js'
+} from '../learning.js'
+import { api, translate, connection, notify } from '../api.js'
 
 export function useLookup(article, reveal) {
   const selected = ref(null),
@@ -23,12 +23,13 @@ export function useLookup(article, reveal) {
   const inFlight = new Map()
   let generation = 0
   const wordCount = computed(() => countWords(selected.value?.text || ''))
-  const key = computed(() => (selected.value ? selectionCacheKey(selected.value) : ''))
-  const savedWord = computed(
-    () =>
-      selected.value &&
-      state.vocabulary.some((w) => normalize(w.text) === normalize(selected.value.text)),
-  )
+  const key = computed(() => selectionCacheKey(selected.value))
+  const dictionaryEntry = computed(() => selected.value && getDictionaryEntry(selected.value.text))
+  const savedWord = computed(() => {
+    if (!selected.value) return false
+    const text = normalize(selected.value.text)
+    return state.vocabulary.some((word) => normalize(word.text) === text)
+  })
   function reset() {
     generation++
     selected.value = lookup.value = insight.value = toolbar.value = null
@@ -133,7 +134,7 @@ export function useLookup(article, reveal) {
   function saveWord() {
     const s = selected.value
     if (!s || savedWord.value) return
-    const entry = getDictionaryEntry(s.text)
+    const entry = dictionaryEntry.value
     state.vocabulary.unshift({
       id: crypto.randomUUID(),
       text: s.text,
@@ -176,6 +177,7 @@ export function useLookup(article, reveal) {
     note,
     toolbar,
     wordCount,
+    dictionaryEntry,
     savedWord,
     reset,
     select,

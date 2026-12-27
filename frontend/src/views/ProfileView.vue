@@ -13,7 +13,7 @@ const stats = computed(() => [
 ])
 </script>
 <template>
-  <section class="view is-active" id="profileView" data-view="profile">
+  <section class="view" id="profileView">
     <div class="profile-hero">
       <div class="profile-avatar">R</div>
       <div>

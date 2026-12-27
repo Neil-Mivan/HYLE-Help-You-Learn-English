@@ -6,7 +6,6 @@ export const connection = reactive({
   source: 'none',
   label: '检测本地翻译…',
   status: '',
-  model: '',
 })
 export const toast = ref('')
 let toastTimer, translator, pageSession
@@ -18,7 +17,7 @@ export function notify(message) {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (toast.value = ''), 2300)
 }
-export async function api(path, payload, signal) {
+export async function api(path, payload) {
   const headers = { Accept: 'application/json' }
   if (key) headers['X-Clear-Reading-Api-Key'] = key
   if (payload) headers['Content-Type'] = 'application/json'
@@ -26,7 +25,6 @@ export async function api(path, payload, signal) {
     method: payload ? 'POST' : 'GET',
     headers,
     body: JSON.stringify(payload),
-    signal,
   })
   const data = await response.json()
   if (!response.ok) throw new Error(data.error || '千问服务暂时不可用。')
@@ -41,12 +39,11 @@ export async function refreshStatus() {
   }
   connection.configured = Boolean(status.configured)
   connection.source = status.credentialSource || 'none'
-  connection.model = status.model || ''
   if (status.autoStop && !pageSession) pageSession = new EventSource('/api/session')
   if (connection.configured) {
     connection.status = ''
     connection.label =
-      (connection.source === 'personal' ? '个人千问' : '千问翻译') + '已连接 · ' + connection.model
+      (connection.source === 'personal' ? '个人千问' : '千问翻译') + '已连接 · ' + (status.model || '')
   } else {
     connection.status = 'is-warning'
     connection.label = '本地词典模式'
